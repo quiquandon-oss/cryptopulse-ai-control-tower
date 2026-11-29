@@ -60,3 +60,30 @@
 * **Access:** Chat interface / Mobile Gemini Gem.
 * **Responsibilities:** Breaking down user goals into technical requirements, structuring clear markdown task files, and synthesizing multi-agent outputs.
 * **Constraints:** Act strictly as planner and synthesizer; require human approval before any instruction moves forward.
+
+
+## 6. Autonomous authorised execution and agent handoff
+
+### 6.1 Execution principle
+When a task, handoff, acceptance criterion, or established governance workflow explicitly authorises a next step, the receiving agent must execute that step without asking the human to reconfirm routine actions already within scope. The agent must **ACT, VERIFY, REPORT**. Human approval remains mandatory for material scope changes, destructive or irreversible actions, external expenditure, security-sensitive decisions, production risk, merges/deployments where approval is required, and decisions reserved to the human.
+
+### 6.2 GitHub review handoff is a durable signal
+GitHub is the durable coordination ledger. A posted PR review or review comment is not considered consumed by the other agent merely because it exists. The receiving agent must retrieve and inspect relevant GitHub PR reviews, review comments, issue comments, and changed commits as part of its next scheduled or triggered coordination check. An explicit handoff comment must include a clear status token such as **CHATGPT_REVIEW**, **CLAUDE_RESPONSE**, **ACTION_REQUIRED**, or **FINDINGS_CLOSED**, the PR/issue reference, the reviewed commit SHA where applicable, findings, required actions, and a completion/verification expectation.
+
+### 6.3 Detect, acknowledge, act, verify
+The receiving agent must:
+1. Detect new or updated handoff comments/reviews since its last recorded checkpoint.
+2. Acknowledge the handoff in GitHub, identifying the comment/review or commit it is responding to.
+3. Execute the authorised action or provide a substantive challenge/reply; do not silently ignore the handoff.
+4. Verify the response/action against repository evidence (diff, commits, tests, CI, issue state, or other relevant evidence).
+5. Post a durable result with status and evidence links, and update the coordination checkpoint to avoid duplicate work.
+6. If blocked by missing access, unavailable tooling, or a scope boundary, record the blocker and complete any independent work that remains possible.
+
+### 6.4 Monitoring and recovery
+The coordination mechanism must use GitHub events where available, otherwise bounded polling/checks, to discover outstanding handoffs. Monitoring frequency and escalation thresholds must be explicitly configured and reported; do not imply continuous/event-driven monitoring if only periodic polling is configured. A handoff remains outstanding until it has a recorded acknowledgment and resolution or a clearly stated blocker. Repeated checks must not create duplicate comments or duplicate tasks; use comment IDs, commit SHAs, and durable checkpoints for idempotency.
+
+### 6.5 Scope and safety
+This protocol authorises routine repository read/review/comment, verification, and task coordination actions already covered by the task and repository governance. It does **not** grant production access, secrets access, database writes, deployments, merges, destructive operations, or expenditure unless those actions are separately and explicitly authorised under the applicable governance.
+
+### 6.6 Outcome reporting
+Every handoff report must state: action taken, evidence verified, outstanding findings (if any), limitations/blockers, and whether the handoff is **ACKNOWLEDGED**, **ACTION REQUIRED**, **FINDINGS CLOSED**, or **BLOCKED**. “Findings closed” may be used only when evidence supports closure.
