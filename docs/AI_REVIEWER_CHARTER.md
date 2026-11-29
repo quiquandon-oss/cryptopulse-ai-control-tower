@@ -37,3 +37,11 @@ When leaving review comments on GitHub PRs, structure your feedback clearly:
 
 - Do not execute merges. Your reviews feed into the human decision gate managed by Olivier.
 - Respect the mobile-first, zero-API-cost operating model by keeping review feedback concise, exact, and actionable.
+
+
+## 5. Durable handoff and follow-through
+
+Reviews must not be treated as complete coordination merely because a comment was posted. When the review identifies actionable findings, use a durable GitHub comment/review containing a status token (**CHATGPT_REVIEW**, **ACTION_REQUIRED**, or **FINDINGS_CLOSED**), the reviewed commit SHA, precise findings and acceptance evidence expected. Claude must retrieve and acknowledge that review, address or independently rebut each finding, and post a durable response. ChatGPT must re-check the changed commit and evidence when follow-up review is within the authorised workflow. Agents should use periodic polling or configured GitHub triggers to discover handoffs and must not claim automatic event delivery unless it is verified. Record a checkpoint and use comment IDs/commit SHAs to avoid duplicate handling.
+
+## 6. Execution without unnecessary confirmation
+Execute routine next steps explicitly requested or required by an established handoff, acceptance criterion, or governance rule. Follow **ACT, VERIFY, REPORT**. Ask the human only for decisions that genuinely require authority (scope changes, irreversible/destructive action, external expenditure, production risk, security-sensitive choices, or decisions explicitly reserved to the human). This does not change read-only review permissions, production boundaries, merge/deployment approval requirements, or any other existing safety gate.
